@@ -1,64 +1,64 @@
-
+import java.security.SecureRandom;
 
 public class PasswordGen {
-    import java.security.SecureRandom;
-    import java.util.Random;
+    public Boolean strongPassword(String s) {
+        if (s.length() < 8) {
+            return false;
+        }
 
-    public Boolean goodPassword(String s) {
-    if (s.length() < 8) {
+        int upperCount = 0;
+        int specialCount = 0;
+
+        char[] specials = { '!', '@', '#', '$', '%', '^', '&', '*' };
+        for (int i = 0; i < s.length(); i++) {
+            // Count uppercase characters
+            if (Character.isUpperCase(s.charAt(i))) {
+                upperCount++;
+                continue; // It is uppercase, go next
+            }
+
+            // Character is not uppercase; is it a special character?
+            for (int k = 0; k < specials.length; k++) {
+                if (s.charAt(i) == specials[k]) {
+                    specialCount++;
+                    break; // It is special, no need to iterate
+                }
+            }
+        }
+
+        if (specialCount > 0 && upperCount > 0) {
+            return true;
+        }
+
         return false;
     }
 
-    int upperCount = 0;
-    int specialCount = 0;
+    public String generatePassword() {
+        char[] letters = {
+                'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
+                'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
+                'U', 'V', 'W', 'X', 'Y', 'Z',
+                'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j',
+                'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't',
+                'u', 'v', 'w', 'x', 'y', 'z',
+                '!', '@', '#', '$', '%', '^', '&', '*'
+        };
 
-    char[] specials = {'!', '@', '#', '$', '%', '^', '&', '*'};
+        SecureRandom rand = new SecureRandom();
+        String newPassword = "";
 
-    for (int i = 0; i < s.length(); i++) {
+        for (int j = 0; j < 15; j++) {
+            int numLetter = rand.nextInt(2);
 
-        if (Character.isUpperCase(s.charAt(i))) {
-            upperCount++;
-        }
-
-        for (int k = 0; k < specials.length; k++) {
-            if (s.charAt(i) == specials[k]) {
-                specialCount++;
+            if (numLetter == 0) {
+                newPassword += letters[rand.nextInt(60)];
+            } else {
+                // Bound is exclusive. rand.nextInt(10) will correctly give us 0-9
+                newPassword += Integer.toString(rand.nextInt(10));
             }
         }
-    }
 
-    if (specialCount > 0 && upperCount > 0) {
-        return true;
-    }
-
-    return false;
-}
-    
-    public String generatePassword(){
-    char[] letters = {
-    'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
-    'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
-    'U', 'V', 'W', 'X', 'Y', 'Z',
-    'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j',
-    'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't',
-    'u', 'v', 'w', 'x', 'y', 'z', 
-    '!', '@', '#', '$', '%', '^', '&', '*'
-    };
-
-    Random rand = new Random();
-
-    String newPassword = "";
-    for(int j = 0; j < 15; j++){
-        int numLetter = rand.nextInt(2);
-        if (numLetter == 0){
-        newPassword += letters[rand.nextInt(60)];
-        }
-        else{
-            newPassword += Integer.toString(rand.nextInt(9));
-        }
-    }
-
-        if (goodPassword(newPassword) == true){
+        if (strongPassword(newPassword)) {
             return newPassword;
         }
         return generatePassword();
