@@ -1,8 +1,12 @@
 public class Tests {
     public static void main(String[] args) {
-        PasswordGen gen = new PasswordGen();
-        String password = gen.generatePassword();
+        try {
+            PasswordGen gen = new PasswordGen();
 
-        System.out.println(password);
+            System.out.println(gen.generatePassword());
+            System.out.println(gen.generatePassphrase(5, '-'));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
