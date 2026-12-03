@@ -5,6 +5,7 @@ public class Tests {
 
             System.out.println(gen.generatePassword());
             System.out.println(gen.generatePassphrase(5, '-'));
+            System.out.println(gen.generatePassphrase(0, '.'));
         } catch (Exception e) {
             e.printStackTrace();
         }
