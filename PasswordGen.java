@@ -5,9 +5,6 @@ import java.security.SecureRandom;
 import java.util.HashMap;
 
 public class PasswordGen {
-    // Reserves RANDOM_CODE (99999) to generate a random diceCode instead
-    final String RANDOM_CODE = "99999";
-
     // Our secure random number generator object
     SecureRandom rand = new SecureRandom();
     
@@ -88,7 +85,12 @@ public class PasswordGen {
     // Generate wordCount random words, separated by our concatenator
     // TODO: Maybe refactor to a StringBuilder?
     public String generatePassphrase(int wordCount, char concatenator) {
-        String[] words = randomWords(wordCount);
+        // Enforce minimum passphrase length
+        if (wordCount < 5) {
+            return generatePassphrase(5, concatenator);
+        }
+
+        String[] words = codesToWords(wordCount);
         String passphrase = "";
 
         for (int i = 0; i < words.length; i++) {
@@ -101,10 +103,10 @@ public class PasswordGen {
         return passphrase;
     }
 
-    public String randomWord(String diceCode) {
+    public String codeToWord(String diceCode) {
         char[] diceValues = {'1', '2', '3', '4', '5', '6'};
 
-        if (diceCode.equals(RANDOM_CODE)) {
+        if (diceCode.equals("")) {
             diceCode = "";
             // Generate a new diceCode from 5 numbers between 1-6, inclusive
             for (int i = 0; i < 5; i++) {
@@ -118,23 +120,23 @@ public class PasswordGen {
     }
 
     // Return an array of words from an array of dice codes
-    // Codes may be RANDOM_CODE, since it calls randomWord() for each word
-    public String[] randomWords(String[] diceCodes) {
+    // Codes may be empty, since it calls codeToWord() for each word
+    public String[] codesToWords(String[] diceCodes) {
         String[] words = new String[diceCodes.length];
 
         for (int i = 0; i < diceCodes.length; i++) {
-            words[i] = randomWord(diceCodes[i]);
+            words[i] = codeToWord(diceCodes[i]);
         }
 
         return words;
     }
 
     // Overloaded constructor. Returns a String[] of wordCount random words
-    public String[] randomWords(int wordCount) {
-        String[] words = new String[wordCount];
+    public String[] codesToWords(int wordCount) {
+        String[] words = new String[wordCount]; 
 
         for (int i = 0; i < wordCount; i++) {
-            words[i] = randomWord("99999");
+            words[i] = codeToWord("");
         }
 
         return words;
