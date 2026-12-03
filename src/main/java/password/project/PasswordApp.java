@@ -1,5 +1,7 @@
 package password.project;
 
+import java.io.IOException;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,7 +15,7 @@ public class PasswordApp {
     }
 
     @GetMapping(value = "/password")
-    public String generatePassword() {
+    public String generatePassword() throws IOException {
         return new PasswordGen().generatePassword();
     }
 }
