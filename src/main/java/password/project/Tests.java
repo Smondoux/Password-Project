@@ -23,6 +23,8 @@ public class Tests {
             // Save the hash to a local file
             PasswordStorage.savePassword("john", stored);
 
+            PasswordStorage.savePassword("john", stored); // Attempt to save the same username again
+            
             // Verify the password
             System.out.println("Correct password: " + PasswordHash.verifyPassword(passwordChars, stored));
 

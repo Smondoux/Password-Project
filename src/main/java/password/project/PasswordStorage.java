@@ -15,6 +15,20 @@ public class PasswordStorage {
     // Saves a username and its corresponding password hash
     public static void savePassword(String username, String storedHash) throws IOException {
 
+            // Check whether the username already exists
+        if (Files.exists(FILE)) {
+
+            for (String line : Files.readAllLines(FILE)) {
+
+                String[] parts = line.split(":", 2);
+
+                if (parts[0].equals(username)) {
+                    System.out.println("Username already exists!");
+                    return;
+                }
+            }
+        }
+        
         // Prevent usernames from creating additional records
         if (username.contains(":") || username.contains("\n") || username.contains("\r")) {
             throw new IllegalArgumentException("Invalid username");
