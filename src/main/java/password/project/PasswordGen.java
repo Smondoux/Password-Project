@@ -54,7 +54,7 @@ public class PasswordGen {
         return false;
     }
 
-    public String generatePassword() {
+    public String generatePassword(int length) {
         char[] letters = {
                 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
                 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
@@ -67,7 +67,7 @@ public class PasswordGen {
     
         String newPassword = "";
 
-        for (int j = 0; j < 15; j++) {
+        for (int j = 0; j < length; j++) {
             int numLetter = rand.nextInt(2);
 
             if (numLetter == 0) {
@@ -81,7 +81,7 @@ public class PasswordGen {
         if (strongPassword(newPassword)) {
             return newPassword;
         }
-        return generatePassword();
+        return generatePassword(length);
     }
 
     // Generate wordCount random words, separated by our concatenator

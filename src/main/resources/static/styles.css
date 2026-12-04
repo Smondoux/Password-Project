@@ -4,20 +4,50 @@ body {
     justify-content: center;
     align-items: center;
     margin: 0;
+    text-align: center;
 }
 
 .title {
-    font-size: 70px;
+    font-size: 3rem;
 }
 
-#generate-form-output {
-    height: 70px;
+.generate-form {
+    padding: 0.5rem;
+    width: 90vw;
+    height: 8vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+}
+
+.generate-form[hidden] {
+    display: none;
+}
+
+.generate-form label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.generate-form input[type="number"],
+.generate-form input[type="text"] {
+    width: 5ch;
 }
 
 #generate-output {
-    font-size: 32px;
+    margin: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 2rem;
 }
 
-#generate-button {
-    font-size: 24px;
+#copy-output {
+    margin: 0.5rem;
+}
+
+#output-area {
+    height: auto;
+    min-height: 8vh;
 }
