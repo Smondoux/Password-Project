@@ -18,16 +18,17 @@
 
     <div class="generate-form" id="password-options">
         <label for="option-passwordlength">Length:</label>
-        <input id="option-passwordlength" type="range" min="10" max="72" value="15">
-        <span id="passwordlength-label">15</span>
+        <input id="option-passwordlength" type="range" min="10" max="72" value="16">
+        <input id="passwordlength-label" type="number" min="10" max="72" step="1" 
+            value="16" pattern="[0-9]*" inputmode="numeric" required>
     </div>
 
     <div class="generate-form" id="passphrase-options" hidden>
         <label>Words:
-            <input id="option-wordcount" type="number" min="5" max="20" value="5">
+            <input id="option-wordcount" type="number" min="5" max="20" value="5" required>
         </label>
         <label>Separator:
-            <input id="option-concatenator" type="text" maxlength="1" value="-">
+            <input id="option-concatenator" type="text" maxlength="1" value="-" required>
         </label>
     </div>
 
@@ -35,9 +36,18 @@
         <p id="generate-output"></p>
     </div>
 
-    <button type="button" id="copy-output" onclick="copyOutput()">Copy</button>
+    <div class="generate-form">
+        <button type="button" class="generation-button" id="generate-button" onclick="generateOutput()">Generate</button>
+        <button type="button" class="generation-button" id="copy-output" onclick="copyOutput()">Copy</button>
+    </div>
+    
 
-    <p id="generate-length"></p>
+    <p class="generation-label" id="generation-length"></p>
+    <p class="generation-label" id="generation-entropy"></p>
+    <meter id="generation-strength" min="0" low="60" high="79.5" optimum="100" max="100" value="0"></meter>
+    <p class="generation-label" id="generation-strength-note"></p>
+
+    <p id="copy-toast"></p>
 
     <script src="/script.js"></script>
 </body>

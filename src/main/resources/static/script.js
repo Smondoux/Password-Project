@@ -1,5 +1,5 @@
 // Not to be confused with passwordLength. Intuitive, I know
-const outputLength = document.getElementById("generate-length");
+const outputLength = document.getElementById("generation-length");
 const outputElement = document.getElementById("generate-output");
 
 const passphraseOptionDiv = document.getElementById("passphrase-options");
@@ -11,96 +11,154 @@ const passwordOptionDiv = document.getElementById("password-options");
 const passwordOption = document.getElementById("option-password");
 const passwordLengthSlider = document.getElementById("option-passwordlength");
 const passwordLengthLabel = document.getElementById("passwordlength-label");
-passwordLengthLabel.textContent = passwordLengthSlider.value;
 
 const generateButton = document.getElementById("generate-button");
 
+const entropyElement = document.getElementById("generation-entropy");
+const strengthMeter = document.getElementById("generation-strength");
+const strengthNoteElement = document.getElementById("generation-strength-note");
+
 // Check passwordOption by default and hide passphraseOptionDiv
 passwordOption.checked = true;
+passphraseOption.checked = false;
 passphraseOptionDiv.hidden = true;
 
-// Update length label in real time
-passwordLengthSlider.addEventListener("input", (e) => {
-    passwordLengthLabel.textContent = e.target.value;
+// Update length label with each step
+passwordLengthSlider.addEventListener("input", () => {
+    passwordLengthLabel.value = passwordLengthSlider.value;
 });
 
-// Generate password if enabled and user modifies option 
-passwordLengthSlider.addEventListener("change", (e) => {
-    if (!passwordOption.checked) {
-        return;
+// Update labels with each keypress
+passwordLengthLabel.addEventListener("input", () => {
+    if (passwordLengthLabel.validity.valid) {
+        passwordLengthSlider.value = passwordLengthLabel.value;
     }
+});
 
-    generateOutput();
+// If user submits password length box change
+passwordLengthLabel.addEventListener("change", () => {
+    if (passwordOption.checked) {
+        generateOutput();
+    }
+})
+
+// Generate password if enabled and user modifies option 
+passwordLengthSlider.addEventListener("change", () => {
+    if (passwordOption.checked) {
+        generateOutput();
+    }
 });
 
 // Generate passphrase if enabled and user modifies any option
-wordcountOption.addEventListener("change", (e) => {
-    if (!passphraseOption.checked) {
-        return;
+wordcountOption.addEventListener("change", () => {
+    if (passphraseOption.checked) {
+        generateOutput();
     }
-
-    generateOutput();
 });
-concatenatorOption.addEventListener("change", (e) => {
-    if (!passphraseOption.checked) {
-        return;
+concatenatorOption.addEventListener("change", () => {
+    if (passphraseOption.checked) {
+        generateOutput();
     }
-
-    generateOutput();
 });
 
-// Hide copy button. We show it later when a password is first generated
+// Hide copy button. We show it after first generation
 const copyButton = document.getElementById("copy-output");
 copyButton.style.visibility = "hidden";
 
-function copyOutput() {
-    navigator.clipboard.writeText(document.getElementById("generate-output").textContent);
+// Capture CTRL + C and send to clipboard
+window.addEventListener("copy", () => {
+    copyOutput();
+});
+
+// Pop-up notification on copy
+let copyToastTimer;
+const toast = document.getElementById("copy-toast");
+toast.style.visibility = "hidden";
+async function copyOutput() {
+    toast.style.visibility = "visible";
+
+    try {
+        await navigator.clipboard.writeText(outputElement.textContent);
+        toast.textContent = "Copied!";
+    } catch {
+        toast.textContent = "ERROR: Copy failed.";
+    }
+
+    // Cancel previous timeouts, if they exist
+    clearTimeout(copyToastTimer);
+
+    // Clear pop-up in 2 seconds
+    copyToastTimer = setTimeout(() => { toast.style.visibility="hidden"; }, 1500);
 }
 
 // Hide passphrase options for password, and vice versa
-passwordOption.addEventListener("change", (e) => {
-    if (e.target.checked) {
+passwordOption.addEventListener("change", () => {
+    if (passwordOption.checked) {
         passphraseOption.checked = false;
         passwordOptionDiv.hidden = false;
         passphraseOptionDiv.hidden = true;
 
         generateOutput();
+    } else {
+        passwordOption.checked = true;
     }
 });
-passphraseOption.addEventListener("change", (e) => {
-    if (e.target.checked) {
+passphraseOption.addEventListener("change", () => {
+    if (passphraseOption.checked) {
         passwordOption.checked = false;
         passwordOptionDiv.hidden = true;
         passphraseOptionDiv.hidden = false;
 
         generateOutput();
+    } else {
+        passphraseOption.checked = true;
     }
 });
 
 async function generateOutput() {
     try {
+        // Default values if our arguments do not exist
+        const wordCount = wordcountOption.value || 5;
+        const concatenator = concatenatorOption.value || '-';
+
         let response;
+
+        let generationType = "password";
         if (passwordOption.checked) {
+            // Checks the input against the element's config. I wish I knew about this earlier...
+            if (!passwordLengthLabel.reportValidity()) { return; }
+            passwordLengthSlider.value = passwordLengthLabel.value;
+
             // Encodes special characters and passes arguments to the endpoint
             const params = new URLSearchParams({
                 passwordLength: passwordLengthSlider.value,
             });
             response = await fetch(`/password?${params}`);
         } else if (passphraseOption.checked) {
+            if (!wordcountOption.reportValidity()) return;
+            if (!concatenatorOption.reportValidity()) return;
+
             // Encodes special characters and passes arguments to the endpoint
             const params = new URLSearchParams({
-                wordCount: wordcountOption.value,
-                concatenator: concatenatorOption.value
+                wordCount: wordCount,
+                concatenator: concatenator
             });
             response = await fetch(`/passphrase?${params}`)
+            generationType = "passphrase";
+        } else {
+            // Fallback if neither are checked
+            passwordOption.checked = true;
+            passphraseOption.checked = false;
+            
+            throw new Error("Invalid selection.");
         }
 
-        if (!response.ok) throw new Error("Response not OK.");
-
         const generation = await response.text();
-        formatOutput(generation); // Colors!!!
+        if (!response.ok) throw new Error(generation);
+    
+        formatOutput(generation, generationType, wordCount); // Colors!!!
     } catch (error) {
-        // Show error and print to console
+        // Show error in output area and print to console
         outputElement.style.fontSize = "1rem";
         outputElement.style.color = "red";
         outputElement.textContent = error;
@@ -111,7 +169,13 @@ async function generateOutput() {
 }
 
 // Color output and set outputElement to this value
-function formatOutput(output) {
+function formatOutput(output, type, wordCount) {
+    // Check if our type is valid. Fallback to password if not
+    if (!["password", "passphrase"].includes(type)) {
+        throw new Error("Invalid generation type.");
+    }
+
+    // Reset the current output state
     outputElement.textContent = "";
     outputElement.style.fontSize = "";
     outputElement.style.color = "black";
@@ -125,16 +189,50 @@ function formatOutput(output) {
         const numbersRegex = /[0-9]/;
         const symbolsRegex = /[^a-zA-Z0-9]/; // Technically this is a "not numbers or english letters" regex
         if (numbersRegex.test(character)) {
-            span.style.color = "blue";
+            span.style.color = "#0000ff";
         } else if (symbolsRegex.test(character)) {
-            span.style.color = "red";
+            span.style.color = "#ff0000";
+        } else {
+            span.style.color = "black";
         }
 
         outputElement.appendChild(span);
     }
 
-    let passwordLength = outputElement.children.length;
-    outputLength.textContent = `Length: ${passwordLength} characters`;
+    outputLength.textContent = `Length: ${output.length} characters`;
+    
+    // Approx. entropy = char count * log2(length of char set)
+    // For passphrases, one "char" is one word; 6^5 possible words = 7776 (set length)
+    let passwordEntropy = 0;
+    if (type === "password") {
+        passwordEntropy = output.length * Math.log2(70); 
+    } else {
+        passwordEntropy = wordCount * Math.log2(7776);
+    }
+    // Round to nearest integer
+    passwordEntropy = Math.round(passwordEntropy);
+
+    let strengthNote;
+    strengthNoteElement.style.fontWeight = "normal";
+    if (passwordEntropy < 60) {
+        strengthNote = "Very weak password";
+        strengthNoteElement.style.color = "red";
+    } else if (passwordEntropy < 80) {
+        strengthNote = "Weak password";
+        strengthNoteElement.style.color = "yellow";
+    } else if (passwordEntropy < 100) {
+        strengthNote = "Strong password";
+        strengthNoteElement.style.color = "green";
+        strengthNoteElement.style.fontWeight = "bold";
+    } else {
+        strengthNote = "Very strong password!"
+        strengthNoteElement.style.color = "white";
+        strengthNoteElement.style.fontWeight = "bold";
+    }
+    strengthNoteElement.textContent = `${strengthNote}`;
+
+    entropyElement.textContent = `Approximate entropy: ${passwordEntropy} bits`;
+    strengthMeter.value = Math.min(passwordEntropy, 100);
 }
 
 // Generate a password automatically on startup

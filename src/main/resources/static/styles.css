@@ -12,10 +12,11 @@ body {
 .title {
     color: #d4d4dc;
     font-size: 3rem;
+    padding: 1rem;
 }
 
 .generate-form {
-    padding: 0.5rem;
+    padding: 0.35rem;
     width: 90vw;
     height: 8vh;
     display: flex;
@@ -36,7 +37,17 @@ body {
 
 .generate-form input[type="number"],
 .generate-form input[type="text"] {
-    width: 5ch;
+    width: 8ch;
+}
+
+.generation-label {
+    padding: 0.25rem;
+    margin: 0.25rem;
+}
+
+.generation-button {
+    border-radius: 0.1rem;
+    border-width: 2px;
 }
 
 #generate-output {
@@ -46,6 +57,7 @@ body {
     font-size: 2rem;
     background-color: #d4d4dc;
     border-radius: 0.25rem;
+    padding: 0rem 0.4rem;
 }
 
 #copy-output {
@@ -55,4 +67,19 @@ body {
 #output-area {
     height: auto;
     min-height: 8vh;
+}
+
+#copy-toast {
+    background: #d4d4dc;
+    color: #1d1e22;
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    margin: 0;
+    padding: 0.2rem;
+    border-radius: 0.2rem;
+}
+
+#generation-strength {
+    width: 15rem;
 }

@@ -55,6 +55,12 @@ public class PasswordGen {
     }
 
     public String generatePassword(int length) {
+        if (length < 1) {
+            throw new IllegalArgumentException("Your password turned into a black hole.");
+        } else if (length > 100000) {
+            throw new IllegalArgumentException("Uhh... we only have so much compute.");
+        }
+
         char[] letters = {
                 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
                 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
@@ -62,36 +68,28 @@ public class PasswordGen {
                 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j',
                 'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't',
                 'u', 'v', 'w', 'x', 'y', 'z',
-                '!', '@', '#', '$', '%', '^', '&', '*'
+                '!', '@', '#', '$', '%', '^', '&', '*',
+                '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
         };
     
         String newPassword = "";
-
         for (int j = 0; j < length; j++) {
-            int numLetter = rand.nextInt(2);
-
-            if (numLetter == 0) {
-                newPassword += letters[rand.nextInt(60)];
-            } else {
-                // Bound is exclusive. rand.nextInt(10) will correctly give us 0-9
-                newPassword += Integer.toString(rand.nextInt(10));
-            }
+            newPassword += letters[rand.nextInt(letters.length)];
         }
 
         if (strongPassword(newPassword)) {
             return newPassword;
         }
-        return generatePassword(length);
+        return generatePassword(16); // Fallback
     }
 
     // Generate wordCount random words, separated by our concatenator
     // TODO: Maybe refactor to a StringBuilder?
     public String generatePassphrase(int wordCount, char concatenator) {
-        // Enforce min/max passphrase length, 5/20 respectively
-        if (wordCount < 5) {
-            return generatePassphrase(5, concatenator);
-        } else if (wordCount > 20) {
-            return generatePassphrase(20, concatenator);
+        if (wordCount < 1) {
+            throw new IllegalArgumentException("Give me a passphrase with NOTHIN'");
+        } else if (wordCount > 1000) {
+            throw new IllegalArgumentException("Unfortunately, our infinite monkeys have run out of typewriter paper.");
         }
 
         String[] words = codesToWords(wordCount);
@@ -113,7 +111,6 @@ public class PasswordGen {
 
         // Empty diceCode -> generate a random code
         if (diceCode.equals("")) {
-            diceCode = "";
             // Generate a new diceCode from 5 numbers between 1-6, inclusive
             for (int i = 0; i < 5; i++) {
                 diceCode += rand.nextInt(6) + 1; 
@@ -128,8 +125,8 @@ public class PasswordGen {
     // Return an array of words from an array of dice codes
     // Codes may be empty, since it calls codeToWord() for each word
     public String[] codesToWords(String[] diceCodes) {
-        if (diceCodes.length < 1) {
-            throw new IllegalArgumentException("diceCodes must be non-empty.");
+        if (diceCodes.length < 1 || diceCodes.length > 1000) {
+            throw new IllegalArgumentException("diceCodes must be at least 1 and at most 1000.");
         }
 
         String[] words = new String[diceCodes.length];
@@ -144,7 +141,9 @@ public class PasswordGen {
     // Overloaded constructor. Returns a String[] of wordCount random words
     public String[] codesToWords(int wordCount) {
         if (wordCount < 1) {
-            throw new IllegalArgumentException("wordCount must be at least 1.");
+            throw new IllegalArgumentException("Word count must be at least 1.");
+        } else if (wordCount > 1000) {
+            throw new IllegalArgumentException("What kind of password are you trying to generate here?");
         }
 
         String[] words = new String[wordCount]; 

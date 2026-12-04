@@ -1,5 +1,6 @@
 package password.project;
 
+// TODO: DELETE
 public class Tests {
     public static void main(String[] args) {
         try {

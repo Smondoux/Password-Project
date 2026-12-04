@@ -2,9 +2,11 @@ package password.project;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.ResponseEntity;
 
 @SpringBootApplication
 @RestController
@@ -14,26 +16,32 @@ public class PasswordApp {
     }
 
     @GetMapping(value = "/password")
-    public String generatePassword(
-    @RequestParam(name = "passwordLength", defaultValue = "15") int passwordLength
+    public ResponseEntity<String> generatePassword(
+    @RequestParam(name = "passwordLength", defaultValue = "16") int passwordLength
     ) {
         try {
-            return new PasswordGen().generatePassword(passwordLength);
+            return ResponseEntity.ok(new PasswordGen().generatePassword(passwordLength));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
-            return e.toString();
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("The server may be on fire. Try again?");
         }
     }
 
     @GetMapping(value = "/passphrase")
-    public String generatePassphrase(
+    public ResponseEntity<String> generatePassphrase(
     // URL search parameters
     @RequestParam(name = "wordCount", defaultValue = "5") int wordCount,
     @RequestParam(name = "concatenator", defaultValue = "-") char concatenator
     ) {
         try {
-            return new PasswordGen().generatePassphrase(wordCount, concatenator);
+            return ResponseEntity.ok(new PasswordGen().generatePassphrase(wordCount, concatenator));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
-            return e.toString();
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("No passphrase for you. This is one is my bad.");
         }
     }
 }
