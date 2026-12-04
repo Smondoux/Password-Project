@@ -53,7 +53,7 @@ public class PasswordGen {
         return false;
     }
 
-    public static String generatePassword() {
+    public String generatePassword(int length) {
         char[] letters = {
                 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
                 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
@@ -66,7 +66,7 @@ public class PasswordGen {
     
         String newPassword = "";
 
-        for (int j = 0; j < 15; j++) {
+        for (int j = 0; j < length; j++) {
             int numLetter = rand.nextInt(2);
 
             if (numLetter == 0) {
@@ -80,20 +80,23 @@ public class PasswordGen {
         if (strongPassword(newPassword)) {
             return newPassword;
         }
-        return generatePassword();
+        return generatePassword(length);
     }
 
     // Generate wordCount random words, separated by our concatenator
     // TODO: Maybe refactor to a StringBuilder?
     public String generatePassphrase(int wordCount, char concatenator) {
-        // Enforce minimum passphrase length
+        // Enforce min/max passphrase length, 5/20 respectively
         if (wordCount < 5) {
             return generatePassphrase(5, concatenator);
+        } else if (wordCount > 20) {
+            return generatePassphrase(20, concatenator);
         }
 
         String[] words = codesToWords(wordCount);
         String passphrase = "";
-
+        
+        // Concatenate each word in the passphrase
         for (int i = 0; i < words.length; i++) {
             if (i != 0) {
                 passphrase += concatenator;
@@ -107,6 +110,7 @@ public class PasswordGen {
     public String codeToWord(String diceCode) {
         char[] diceValues = {'1', '2', '3', '4', '5', '6'};
 
+        // Empty diceCode -> generate a random code
         if (diceCode.equals("")) {
             diceCode = "";
             // Generate a new diceCode from 5 numbers between 1-6, inclusive
@@ -114,7 +118,7 @@ public class PasswordGen {
                 diceCode += rand.nextInt(6) + 1; 
             }
         } else if (diceCode.length() != 5 || !validateString(diceCode, diceValues)) {
-                throw new IllegalArgumentException("diceCode must be between 11111 and 66666, inclusive.");
+            throw new IllegalArgumentException("diceCode must consist of 5 integers 1-6, inclusive.");
         }
 
         return wordMap.get(diceCode);
@@ -123,6 +127,10 @@ public class PasswordGen {
     // Return an array of words from an array of dice codes
     // Codes may be empty, since it calls codeToWord() for each word
     public String[] codesToWords(String[] diceCodes) {
+        if (diceCodes.length < 1) {
+            throw new IllegalArgumentException("diceCodes must be non-empty.");
+        }
+
         String[] words = new String[diceCodes.length];
 
         for (int i = 0; i < diceCodes.length; i++) {
@@ -134,6 +142,10 @@ public class PasswordGen {
 
     // Overloaded constructor. Returns a String[] of wordCount random words
     public String[] codesToWords(int wordCount) {
+        if (wordCount < 1) {
+            throw new IllegalArgumentException("wordCount must be at least 1.");
+        }
+
         String[] words = new String[wordCount]; 
 
         for (int i = 0; i < wordCount; i++) {
@@ -146,6 +158,11 @@ public class PasswordGen {
     // Ensure all characters of input are in allowedValues
     // true == valid string, else false
     public boolean validateString(String input, char[] allowedChars) {
+        // Disallow empty strings
+        if (input.length() > 1) {
+            return false;
+        }
+
         boolean charFound;
 
         // Loop over all characters of the input string

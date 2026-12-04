@@ -1,0 +1,37 @@
+
+package password.project;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.charset.StandardCharsets;
+
+public class PasswordStorage {
+
+    // Location of the file where password records will be stored
+    private static final Path FILE = Path.of("passwords.txt");
+
+    // Saves a username and its corresponding password hash
+    public static void savePassword(String username, String storedHash) throws IOException {
+
+        // Prevent usernames from creating additional records
+        if (username.contains(":") || username.contains("\n") || username.contains("\r")) {
+            throw new IllegalArgumentException("Invalid username");
+        }
+
+        // Combine the username and hash into one record
+        String record = username + ":" + storedHash + System.lineSeparator();
+
+        // Write the record to the file
+        // CREATE creates the file if it does not exist
+        // APPEND adds the record without overwriting existing records
+        Files.writeString(
+            FILE,
+            record,
+            StandardCharsets.UTF_8,
+            StandardOpenOption.CREATE,
+            StandardOpenOption.APPEND
+        );
+    }
+}

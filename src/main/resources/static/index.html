@@ -5,19 +5,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/styles.css">
-    <title>Password Generator</title>
+    <title>Passkit</title>
 </head>
 
 <body>
     <h1 class="title">Passgen</h1>
 
-    <div id="generate-form">
-        <input type="submit" id="generate-button" value="Generate">
+    <div class="generate-form">
+        <label><input type="checkbox" id="option-password"> Password</label>
+        <label><input type="checkbox" id="option-passphrase"> Passphrase</label>
     </div>
 
-    <div id="generate-form-output">
+    <div class="generate-form" id="password-options">
+        <label for="option-passwordlength">Length:</label>
+        <input id="option-passwordlength" type="range" min="10" max="72" value="15">
+        <span id="passwordlength-label">15</span>
+    </div>
+
+    <div class="generate-form" id="passphrase-options" hidden>
+        <label>Words:
+            <input id="option-wordcount" type="number" min="5" max="20" value="5">
+        </label>
+        <label>Separator:
+            <input id="option-concatenator" type="text" maxlength="1" value="-">
+        </label>
+    </div>
+
+    <div class="generate-form" id="output-area">
         <p id="generate-output"></p>
     </div>
+
+    <button type="button" id="copy-output" onclick="copyOutput()">Copy</button>
+
     <p id="generate-length"></p>
 
     <script src="/script.js"></script>
