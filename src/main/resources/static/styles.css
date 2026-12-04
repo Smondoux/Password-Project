@@ -1,4 +1,6 @@
 body {
+    background-color: #1d1e22;
+    color: #d4d4dc;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -8,6 +10,7 @@ body {
 }
 
 .title {
+    color: #d4d4dc;
     font-size: 3rem;
 }
 
@@ -41,6 +44,8 @@ body {
     white-space: normal;
     overflow-wrap: anywhere;
     font-size: 2rem;
+    background-color: #d4d4dc;
+    border-radius: 0.25rem;
 }
 
 #copy-output {
