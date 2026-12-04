@@ -9,7 +9,7 @@ public class Tests {
     public static void main(String[] args) {
 
         try {
-            // 1. Test password generation
+            //Test password generation
             PasswordGen gen = new PasswordGen();
 
             String password = gen.generatePassword();
@@ -20,7 +20,7 @@ public class Tests {
             System.out.println("Generated passphrase: " + passphrase);
 
 
-            // 2. Test salt generation
+            //Test salt generation
             System.out.println("\n===== SALT GENERATION =====");
 
             byte[] salt1 = PasswordHash.getSalt();
@@ -38,7 +38,7 @@ public class Tests {
                 Arrays.equals(salt1, salt2));
 
 
-            // 3. Hash the generated password
+            //Hash the generated password
             System.out.println("\n===== PASSWORD HASHING =====");
 
             char[] passwordChars = password.toCharArray();
@@ -48,7 +48,13 @@ public class Tests {
             System.out.println("Stored password hash: " + stored);
 
 
-            // 4. Extract and display the salt stored with the hash
+            //Save password hash to local file
+            PasswordStorage.savePassword("john", stored);
+
+            System.out.println("Password hash saved to file!");
+
+
+            //Extract and display the salt stored with the hash
             String[] parts = stored.split(":");
 
             int iterations = Integer.parseInt(parts[0]);
@@ -59,7 +65,7 @@ public class Tests {
             System.out.println("Salt stored with password: " + storedSalt);
 
 
-            // 5. Verify the original password
+            //Verify the original password
             System.out.println("\n===== PASSWORD VERIFICATION =====");
 
             boolean correctPassword =
@@ -69,7 +75,7 @@ public class Tests {
                 correctPassword);
 
 
-            // 6. Verify an incorrect password
+            //Verify an incorrect password
             boolean incorrectPassword =
                 PasswordHash.verifyPassword(
                     "WrongPassword123!".toCharArray(), stored);
@@ -78,7 +84,7 @@ public class Tests {
                 !incorrectPassword);
 
 
-            // 7. Test the generated passphrase with hashing too
+            //Test the generated passphrase with hashing too
             System.out.println("\n===== PASSPHRASE HASHING =====");
 
             char[] passphraseChars = passphrase.toCharArray();
@@ -93,7 +99,13 @@ public class Tests {
                     passphraseChars, storedPassphrase));
 
 
-            // Clear password character arrays
+            //Save passphrase hash to local file
+            PasswordStorage.savePassword("john_passphrase", storedPassphrase);
+
+            System.out.println("Passphrase hash saved to file!");
+
+
+            //Clear password character arrays
             Arrays.fill(passwordChars, '\0');
             Arrays.fill(passphraseChars, '\0');
 
