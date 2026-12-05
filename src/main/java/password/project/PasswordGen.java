@@ -5,10 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.util.HashMap;
-
 public class PasswordGen {
     // Our secure random number generator object
-    SecureRandom rand = new SecureRandom();
+    static SecureRandom rand = new SecureRandom();
     
     Path wordlistPath = Path.of("eff_large_wordlist.txt");
 
@@ -21,25 +20,23 @@ public class PasswordGen {
         }
     }
 
-    public Boolean strongPassword(String s) {
-        if (s.length() < 8) {
-            return false;
-        }
-
-        int upperCount = 0;
+    public static Boolean strongPassword(String s, int minNumbers, int minSpecial) {
+        int numberCount = 0;
         int specialCount = 0;
 
         char[] specials = { '!', '@', '#', '$', '%', '^', '&', '*' };
         for (int i = 0; i < s.length(); i++) {
+            char character = s.charAt(i);
+
             // Count uppercase characters
-            if (Character.isUpperCase(s.charAt(i))) {
-                upperCount++;
-                continue; // It is uppercase, go next
+            if (character >= '0' && character <= '9') {
+                numberCount++;
+                continue; // It is a number, go next
             }
 
-            // Character is not uppercase; is it a special character?
+            // Character is not number; is it a special character?
             for (int k = 0; k < specials.length; k++) {
-                if (s.charAt(i) == specials[k]) {
+                if (character == specials[k]) {
                     specialCount++;
                     break; // It is special, we can stop iterating
                 }
@@ -47,41 +44,57 @@ public class PasswordGen {
         }
 
         // Ensure we have at least 1 special and 1 uppercase character
-        if (specialCount > 0 && upperCount > 0) {
+        if (specialCount >= minSpecial && numberCount >= minNumbers) {
             return true;
         }
 
         return false;
     }
 
-    public String generatePassword(int length) {
+    // Default 1 special and 1 number
+    public String generatePassword(int length) throws Exception {
+      return generatePassword(length, 1, 1);
+    }
+
+    public String generatePassword(int length, int minNumbers, int minSpecial) throws Exception {
         if (length < 10) {
             throw new IllegalArgumentException("Your password turned into a black hole.");
-        } else if (length > 100000) {
+        } else if (length > 1024) {
             throw new IllegalArgumentException("Uhh... we only have so much compute.");
         }
 
-        char[] letters = {
-                'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
-                'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T',
-                'U', 'V', 'W', 'X', 'Y', 'Z',
-                'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j',
-                'k', 'l', 'm', 'n', 'o', 'p', 'q', 'r', 's', 't',
-                'u', 'v', 'w', 'x', 'y', 'z',
-                '!', '@', '#', '$', '%', '^', '&', '*',
-                '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
-        };
-    
-        String newPassword = "";
-        for (int j = 0; j < length; j++) {
-            newPassword += letters[rand.nextInt(letters.length)];
+        if (minNumbers < 0 || minSpecial < 0) {
+            throw new IllegalArgumentException("minNumbers and minSpecial must be at least 0.");
         }
 
-        if (strongPassword(newPassword)) {
-            return newPassword;
+        if (minNumbers > 9 || minSpecial > 9) {
+            throw new IllegalArgumentException("minNumbers and minSpecial must be at most 9.");
         }
-        return generatePassword(length); // Fallback
+
+        if (length - 1 < minNumbers + minSpecial) {
+            throw new IllegalArgumentException("Password length does not allow for minNumbers and minSpecial requirements to be met."); 
+        }
+
+        String characterSet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        if (minSpecial > 0) { characterSet += "!@#$%^&*"; }
+        if (minNumbers > 0) { characterSet += "0123456789"; }
+        char[] letters = characterSet.toCharArray();
+        
+        // If we cannot generate this password in enough attempts, stop
+        for (int i = 0; i < 500000; i++) {
+            String newPassword = "";
+            for (int j = 0; j < length; j++) {
+                newPassword += letters[rand.nextInt(letters.length)];
+            }
+
+            if (strongPassword(newPassword, minNumbers, minSpecial)) {
+                return newPassword;
+            }
+        }
+        
+        throw new Exception("Could not generate password. Try again or change your requirements.");
     }
+
 
     // Generate wordCount random words, separated by our concatenator
     public String generatePassphrase(int wordCount, char concatenator) {

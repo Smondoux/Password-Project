@@ -11,6 +11,9 @@ const passwordOption = document.getElementById("option-password");
 const passwordLengthSlider = document.getElementById("option-passwordlength");
 const passwordLengthLabel = document.getElementById("passwordlength-label");
 
+const minNumbersOption = document.getElementById("option-minnumbers");
+const minSpecialOption = document.getElementById("option-minspecial");
+
 const generateButton = document.getElementById("generate-button");
 
 const entropyElement = document.getElementById("generation-entropy");
@@ -22,29 +25,36 @@ passwordOption.checked = true;
 passphraseOption.checked = false;
 passphraseOptionDiv.hidden = true;
 
-// Update length label with each step
+// Update labels with every input event, even before submission
+// This gives us real-time feedback
 passwordLengthSlider.addEventListener("input", () => {
-    passwordLengthLabel.value = passwordLengthSlider.value;
+    if (passwordLengthSlider.validity.valid) { passwordLengthLabel.value = passwordLengthSlider.value; }
+    
 });
-
-// Update labels with each keypress
 passwordLengthLabel.addEventListener("input", () => {
-    if (passwordLengthLabel.validity.valid) {
-        passwordLengthSlider.value = passwordLengthLabel.value;
-    }
+    if (passwordLengthLabel.validity.valid) { passwordLengthSlider.value = passwordLengthLabel.value; }
 });
 
-// If user submits password length box change
+// Generate passWORD if any options are updated.
+// 
 passwordLengthLabel.addEventListener("change", () => {
     if (passwordOption.checked) { generateOutput(); }
 })
 
-// Generate password if enabled and user modifies option 
 passwordLengthSlider.addEventListener("change", () => {
     if (passwordOption.checked) { generateOutput(); }
 });
 
-// Generate passphrase if enabled and user modifies any option
+minNumbersOption.addEventListener("change", () => {
+    if (passwordOption.checked) { generateOutput(); }
+});
+
+minSpecialOption.addEventListener("change", () => {
+    if (passwordOption.checked) { generateOutput(); }
+});
+
+// Generate passPHRASE if any options are updated.
+// 
 wordcountOption.addEventListener("change", () => {
     if (passphraseOption.checked) { generateOutput(); }
 });
@@ -106,13 +116,17 @@ passphraseOption.addEventListener("change", () => {
     }
 });
 
+let isGenerating = false;
 async function generateOutput() {
+    if (isGenerating) { return; }
+    isGenerating = true;
+    generateButton.disabled = true;
+
     try {
-        // Default values if our arguments do not exist
         const wordCount = wordcountOption.value || 5;
         const concatenator = concatenatorOption.value || '-';
-
         let response;
+        let passwordCharacterSetSize;
 
         let generationType = "password";
         if (passwordOption.checked) {
@@ -123,7 +137,14 @@ async function generateOutput() {
             // Encodes special characters and passes arguments to the endpoint
             const params = new URLSearchParams({
                 passwordLength: passwordLengthSlider.value,
+                minNumbers: minNumbersOption.checked ? 1 : 0,
+                minSpecial: minSpecialOption.checked ? 1 : 0
             });
+
+            passwordCharacterSetSize = 52;
+            if (minNumbersOption.checked) { passwordCharacterSetSize += 10 }
+            if (minSpecialOption.checked) { passwordCharacterSetSize += 8 }
+
             response = await fetch(`/password?${params}`);
         } else if (passphraseOption.checked) {
             if (!wordcountOption.reportValidity()) { return; }
@@ -147,7 +168,7 @@ async function generateOutput() {
         const generation = await response.text();
         if (!response.ok) throw new Error(generation);
     
-        formatOutput(generation, generationType, wordCount); // Colors!!!
+        formatOutput(generation, generationType, wordCount, passwordCharacterSetSize); // Colors!!!
     } catch (error) {
         // Show error in output area and print to console
         outputElement.style.fontSize = "1rem";
@@ -156,11 +177,14 @@ async function generateOutput() {
         copyButton.style.visibility = "hidden";
 
         console.log(error);
+    } finally {
+        isGenerating = false;
+        generateButton.disabled = false;
     }
 }
 
 // Color output and set outputElement to this value
-function formatOutput(output, type, wordCount) {
+function formatOutput(output, type, wordCount, passwordCharacterSetSize) {
     // Check if our type is valid. Fallback to password if not
     if (!["password", "passphrase"].includes(type)) {
         throw new Error("Invalid generation type.");
@@ -196,7 +220,7 @@ function formatOutput(output, type, wordCount) {
     // For passphrases, one "char" is one word; 6^5 possible words = 7776 (set length)
     let passwordEntropy = 0;
     if (type === "password") {
-        passwordEntropy = output.length * Math.log2(70); 
+        passwordEntropy = output.length * Math.log2(passwordCharacterSetSize);
     } else {
         passwordEntropy = wordCount * Math.log2(7776);
     }

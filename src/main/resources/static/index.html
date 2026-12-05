@@ -11,17 +11,28 @@
 <body>
     <h1 class="title">Credential Generator</h1>
 
-    <div class="submit-form">
+    <div class="submit-form type-change">
         <label><input type="checkbox" id="option-password"> Password</label>
         <label><input type="checkbox" id="option-passphrase"> Passphrase</label>
     </div>
 
-    <div class="submit-form" id="password-options">
-        <label for="option-passwordlength">Length:</label>
-        <input id="option-passwordlength" type="range" min="10" max="72" value="16">
-        <input id="passwordlength-label" type="number" min="10" max="72" step="1" 
-            value="16" pattern="[0-9]*" inputmode="numeric" required>
-    </div>
+    <div id="password-options">
+      <div class="submit-form">
+          <label>
+              <input id="option-minnumbers" type="checkbox" checked> Numbers
+          </label>
+          <label>
+              <input id="option-minspecial" type="checkbox" checked> Special
+          </label>
+      </div>
+
+      <div class="submit-form">
+          <label for="option-passwordlength">Length:</label>
+          <input id="option-passwordlength" type="range" min="10" max="72" value="16">
+          <input id="passwordlength-label" type="number" min="10" max="72" step="1"
+              value="16" pattern="[0-9]*" inputmode="numeric" required>
+      </div>
+  </div>
 
     <div class="submit-form" id="passphrase-options" hidden>
         <label>Words:

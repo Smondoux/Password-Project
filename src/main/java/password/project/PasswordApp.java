@@ -17,10 +17,12 @@ public class PasswordApp {
 
     @GetMapping(value = "/password")
     public ResponseEntity<String> generatePassword(
-    @RequestParam(name = "passwordLength", defaultValue = "16") int passwordLength
+        @RequestParam(name = "passwordLength", defaultValue = "16") int passwordLength,
+        @RequestParam(name = "minNumbers", defaultValue = "1") int minNumbers,
+        @RequestParam(name = "minSpecial", defaultValue = "1") int minSpecial
     ) {
         try {
-            return ResponseEntity.ok(new PasswordGen().generatePassword(passwordLength));
+            return ResponseEntity.ok(new PasswordGen().generatePassword(passwordLength, minNumbers, minSpecial));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
@@ -55,8 +57,10 @@ public class PasswordApp {
         }
 
         try {
-            // TODO: Connect this
-            throw new Exception("Registration is not implemented yet.");
+            String hash = PasswordHash.hashPassword(password);
+            PasswordStorage.savePassword(username, hash);
+
+            return ResponseEntity.ok("Credentials saved successfully.");
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError().body(e.getMessage());
@@ -74,6 +78,7 @@ public class PasswordApp {
 
         try {
             // TODO: Connect this
+
             throw new Exception("Login is not implemented yet.");
         } catch (Exception e) {
             e.printStackTrace();
