@@ -55,7 +55,7 @@ public class PasswordGen {
     }
 
     public String generatePassword(int length) {
-        if (length < 1) {
+        if (length < 10) {
             throw new IllegalArgumentException("Your password turned into a black hole.");
         } else if (length > 100000) {
             throw new IllegalArgumentException("Uhh... we only have so much compute.");
@@ -80,7 +80,7 @@ public class PasswordGen {
         if (strongPassword(newPassword)) {
             return newPassword;
         }
-        return generatePassword(16); // Fallback
+        return generatePassword(length); // Fallback
     }
 
     // Generate wordCount random words, separated by our concatenator
@@ -159,7 +159,7 @@ public class PasswordGen {
     // true == valid string, else false
     public boolean validateString(String input, char[] allowedChars) {
         // Disallow empty strings
-        if (input.length() > 1) {
+        if (input.length() < 1) {
             return false;
         }
 

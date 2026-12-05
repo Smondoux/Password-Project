@@ -37,28 +37,20 @@ passwordLengthLabel.addEventListener("input", () => {
 
 // If user submits password length box change
 passwordLengthLabel.addEventListener("change", () => {
-    if (passwordOption.checked) {
-        generateOutput();
-    }
+    if (passwordOption.checked) { generateOutput(); }
 })
 
 // Generate password if enabled and user modifies option 
 passwordLengthSlider.addEventListener("change", () => {
-    if (passwordOption.checked) {
-        generateOutput();
-    }
+    if (passwordOption.checked) { generateOutput(); }
 });
 
 // Generate passphrase if enabled and user modifies any option
 wordcountOption.addEventListener("change", () => {
-    if (passphraseOption.checked) {
-        generateOutput();
-    }
+    if (passphraseOption.checked) { generateOutput(); }
 });
 concatenatorOption.addEventListener("change", () => {
-    if (passphraseOption.checked) {
-        generateOutput();
-    }
+    if (passphraseOption.checked) { generateOutput(); }
 });
 
 // Hide copy button. We show it after first generation
@@ -67,7 +59,7 @@ copyButton.style.visibility = "hidden";
 
 // Capture CTRL + C and send to clipboard
 window.addEventListener("copy", () => {
-    copyOutput();
+    if (copyButton.style.visibility === "visible") { copyOutput(); }
 });
 
 // Pop-up notification on copy
