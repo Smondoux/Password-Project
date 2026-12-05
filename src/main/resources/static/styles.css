@@ -15,7 +15,7 @@ body {
     padding: 1rem;
 }
 
-.generate-form {
+.submit-form {
     padding: 0.35rem;
     width: 90vw;
     height: 8vh;
@@ -25,18 +25,18 @@ body {
     gap: 1rem;
 }
 
-.generate-form[hidden] {
+.submit-form[hidden] {
     display: none;
 }
 
-.generate-form label {
+.submit-form label {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.generate-form input[type="number"],
-.generate-form input[type="text"] {
+.submit-form input[type="number"],
+.submit-form input[type="text"] {
     width: 8ch;
 }
 
@@ -45,9 +45,10 @@ body {
     margin: 0.25rem;
 }
 
-.generation-button {
+.form-button {
     border-radius: 0.1rem;
     border-width: 2px;
+    padding: 0.25rem;
 }
 
 #generate-output {
@@ -82,4 +83,15 @@ body {
 
 #generation-strength {
     width: 15rem;
+}
+
+#login-username,
+#login-password {
+    width: 20ch;
+}
+
+#page-swap {
+    margin-top: 1rem;
+    padding: 0.5rem;
+    font-size: 1.5rem;
 }

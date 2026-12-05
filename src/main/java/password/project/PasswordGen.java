@@ -84,9 +84,8 @@ public class PasswordGen {
     }
 
     // Generate wordCount random words, separated by our concatenator
-    // TODO: Maybe refactor to a StringBuilder?
     public String generatePassphrase(int wordCount, char concatenator) {
-        if (wordCount < 1) {
+        if (wordCount < 5) {
             throw new IllegalArgumentException("Give me a passphrase with NOTHIN'");
         } else if (wordCount > 1000) {
             throw new IllegalArgumentException("Unfortunately, our infinite monkeys have run out of typewriter paper.");

@@ -1,4 +1,3 @@
-// Not to be confused with passwordLength. Intuitive, I know
 const outputLength = document.getElementById("generation-length");
 const outputElement = document.getElementById("generate-output");
 
@@ -127,8 +126,8 @@ async function generateOutput() {
             });
             response = await fetch(`/password?${params}`);
         } else if (passphraseOption.checked) {
-            if (!wordcountOption.reportValidity()) return;
-            if (!concatenatorOption.reportValidity()) return;
+            if (!wordcountOption.reportValidity()) { return; }
+            if (!concatenatorOption.reportValidity()) { return; }
 
             // Encodes special characters and passes arguments to the endpoint
             const params = new URLSearchParams({

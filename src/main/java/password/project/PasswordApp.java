@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @SpringBootApplication
 @RestController
@@ -41,6 +42,42 @@ public class PasswordApp {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError().body("No passphrase for you. This is one is my bad.");
+        }
+    }
+
+    @PostMapping(value = "/registration")
+    public ResponseEntity<String> register(
+        @RequestParam(name = "username") String username,
+        @RequestParam(name = "password") String password
+    ) {
+        if (username.isBlank() || password.isEmpty()) {
+            return ResponseEntity.badRequest().body("Username and password must be entered.");
+        }
+
+        try {
+            // TODO: Connect this
+            throw new Exception("Registration is not implemented yet.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body(e.getMessage());
+        }
+    }
+
+    @PostMapping(value = "/login")
+    public ResponseEntity<String> login(
+        @RequestParam(name = "username") String username,
+        @RequestParam(name = "password") String password
+    ) {
+        if (username.isBlank() || password.isEmpty()) {
+            return ResponseEntity.badRequest().body("Username and password must be entered.");
+        }
+
+        try {
+            // TODO: Connect this
+            throw new Exception("Login is not implemented yet.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body(e.getMessage());
         }
     }
 }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/styles.css">
+    <title>Passkit - Login</title>
+</head>
+
+<body>
+    <h1 class="title">Login</h1>
+
+    <form id="login-form" method="post" action="/login">
+        <div class="submit-form">
+            <label for="login-username">Username:</label>
+            <input id="login-username" name="username" type="text" required>
+        </div>
+
+        <div class="submit-form">
+            <label for="login-password">Password:</label>
+            <input id="login-password" name="password" type="password" required>
+        </div>
+
+        <div class="submit-form">
+            <button type="submit" class="form-button" id="register-button" formaction="/registration">Register</button>
+            <button type="submit" class="form-button" id="login-button">Login</button>
+        </div>
+
+        <button type="button" class="form-button" id="page-swap" onclick="window.location.href='/index.html'">Go to Passgen</button>
+    </form>
+</body>
+
+</html>

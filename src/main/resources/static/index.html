@@ -9,21 +9,21 @@
 </head>
 
 <body>
-    <h1 class="title">Passgen</h1>
+    <h1 class="title">Credential Generator</h1>
 
-    <div class="generate-form">
+    <div class="submit-form">
         <label><input type="checkbox" id="option-password"> Password</label>
         <label><input type="checkbox" id="option-passphrase"> Passphrase</label>
     </div>
 
-    <div class="generate-form" id="password-options">
+    <div class="submit-form" id="password-options">
         <label for="option-passwordlength">Length:</label>
         <input id="option-passwordlength" type="range" min="10" max="72" value="16">
         <input id="passwordlength-label" type="number" min="10" max="72" step="1" 
             value="16" pattern="[0-9]*" inputmode="numeric" required>
     </div>
 
-    <div class="generate-form" id="passphrase-options" hidden>
+    <div class="submit-form" id="passphrase-options" hidden>
         <label>Words:
             <input id="option-wordcount" type="number" min="5" max="20" value="5" required>
         </label>
@@ -32,13 +32,13 @@
         </label>
     </div>
 
-    <div class="generate-form" id="output-area">
+    <div class="submit-form" id="output-area">
         <p id="generate-output"></p>
     </div>
 
-    <div class="generate-form">
-        <button type="button" class="generation-button" id="generate-button" onclick="generateOutput()">Generate</button>
-        <button type="button" class="generation-button" id="copy-output" onclick="copyOutput()">Copy</button>
+    <div class="submit-form">
+        <button type="button" class="form-button" id="generate-button" onclick="generateOutput()">Generate</button>
+        <button type="button" class="form-button" id="copy-output" onclick="copyOutput()">Copy</button>
     </div>
     
 
@@ -49,7 +49,9 @@
 
     <p id="copy-toast"></p>
 
-    <script src="/script.js"></script>
+    <button type="button" class="form-button" id="page-swap" onclick="window.location.href='/login.html'">Go to Login</button>
+
+    <script src="/generation.js"></script>
 </body>
 
 </html>
