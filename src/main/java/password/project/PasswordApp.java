@@ -24,6 +24,7 @@ public class PasswordApp {
         try {
             return ResponseEntity.ok(new PasswordGen().generatePassword(passwordLength, minNumbers, minSpecial));
         } catch (IllegalArgumentException e) {
+            e.printStackTrace();
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
@@ -40,6 +41,7 @@ public class PasswordApp {
         try {
             return ResponseEntity.ok(new PasswordGen().generatePassphrase(wordCount, concatenator));
         } catch (IllegalArgumentException e) {
+            e.printStackTrace();
             return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
@@ -63,7 +65,7 @@ public class PasswordApp {
             return ResponseEntity.ok("Credentials saved successfully.");
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.internalServerError().body(e.getMessage());
+            return ResponseEntity.internalServerError().body("An error occurred during registration. Please try again.");
         }
     }
 
@@ -77,12 +79,17 @@ public class PasswordApp {
         }
 
         try {
-            // TODO: Connect this
+            String storedHash = PasswordStorage.findPasswordHash(username);
 
-            throw new Exception("Login is not implemented yet.");
+            if (storedHash == null ||
+                !PasswordHash.verifyPassword(password.toCharArray(), storedHash)) {
+                return ResponseEntity.badRequest().body("Invalid username or password.");
+            }
+
+            return ResponseEntity.ok("Welcome, " +username+ "!");
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.internalServerError().body(e.getMessage());
+            return ResponseEntity.internalServerError().body("An error occurred during login. Please try again.");
         }
     }
 }

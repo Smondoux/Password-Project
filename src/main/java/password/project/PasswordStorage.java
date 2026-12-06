@@ -8,7 +8,6 @@ import java.nio.file.StandardOpenOption;
 import java.nio.charset.StandardCharsets;
 
 public class PasswordStorage {
-
     // Location of the file where password records will be stored
     private static final Path FILE = Path.of("passwords.txt");
 
@@ -47,5 +46,21 @@ public class PasswordStorage {
             StandardOpenOption.CREATE,
             StandardOpenOption.APPEND
         );
+    }
+
+    public static String findPasswordHash(String username) throws IOException {
+        if (!Files.exists(FILE)) {
+            return null;
+        }
+
+        for (String line : Files.readAllLines(FILE, StandardCharsets.UTF_8)) {
+            String[] parts = line.split(":", 2);
+
+            if (parts[0].equals(username)) {
+                return parts[1];
+            }
+        }
+
+        return null;
     }
 }
