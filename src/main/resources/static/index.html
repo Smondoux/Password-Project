@@ -41,15 +41,22 @@
         <label>Separator:
             <input id="option-concatenator" type="text" maxlength="1" value="-" required>
         </label>
+        <label for="dice-code">Dice code:</label>
+        <input id="dice-code" type="text" inputmode="numeric" pattern="[1-6]{5}" minlength="5" maxlength="5" required
+                placeholder="12345" title="Enter five numbers from between 1 and 6, inclusive.">
+
+        <button type="button" class="form-button" id="add-dice-code" onclick="addDiceCode()">Add Word</button>
     </div>
 
     <div class="submit-form" id="output-area">
         <p id="generate-output"></p>
     </div>
+    <p class="generation-label" id="generation-error" role="alert"></p>
 
     <div class="submit-form">
         <button type="button" class="form-button" id="generate-button" onclick="generateOutput()">Generate</button>
         <button type="button" class="form-button" id="copy-output" onclick="copyOutput()">Copy</button>
+        <button type="button" class="form-button" id="clear-output" onclick="clearOutput()">Clear</button>
     </div>
     
 

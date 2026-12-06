@@ -34,9 +34,9 @@ public class PasswordApp {
 
     @GetMapping(value = "/passphrase")
     public ResponseEntity<String> generatePassphrase(
-    // URL search parameters
-    @RequestParam(name = "wordCount", defaultValue = "5") int wordCount,
-    @RequestParam(name = "concatenator", defaultValue = "-") char concatenator
+        // URL search parameters
+        @RequestParam(name = "wordCount", defaultValue = "5") int wordCount,
+        @RequestParam(name = "concatenator", defaultValue = "-") char concatenator
     ) {
         try {
             return ResponseEntity.ok(new PasswordGen().generatePassphrase(wordCount, concatenator));
@@ -46,6 +46,25 @@ public class PasswordApp {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError().body("No passphrase for you. This is one is my bad.");
+        }
+    }
+
+    @GetMapping(value = "/dice-word")
+    public ResponseEntity<String> diceWord(
+        @RequestParam(name = "diceCode") String diceCode
+    ) {
+        try {
+            if (!diceCode.matches("[1-6]{5}")) {
+                throw new IllegalArgumentException("Dice code must be five numbers between 1 and 6, inclusive.");
+            }
+
+            return ResponseEntity.ok(new PasswordGen().codeToWord(diceCode));
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body("Error finding word from dice code.");
         }
     }
 
@@ -59,10 +78,17 @@ public class PasswordApp {
         }
 
         try {
+            if (!PasswordGen.strongPassword(password, 0, 0, 16)) {
+                throw new IllegalArgumentException("Password must be at least 16 characters long.");
+            }
+
             String hash = PasswordHash.hashPassword(password);
             PasswordStorage.savePassword(username, hash);
 
             return ResponseEntity.ok("Credentials saved successfully.");
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError().body("An error occurred during registration. Please try again.");
@@ -87,6 +113,9 @@ public class PasswordApp {
             }
 
             return ResponseEntity.ok("Welcome, " +username+ "!");
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace();
+            return ResponseEntity.badRequest().body(e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.internalServerError().body("An error occurred during login. Please try again.");

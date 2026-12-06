@@ -1,10 +1,13 @@
 const outputLength = document.getElementById("generation-length");
 const outputElement = document.getElementById("generate-output");
+const errorElement = document.getElementById("generation-error");
 
 const passphraseOptionDiv = document.getElementById("passphrase-options");
 const passphraseOption = document.getElementById("option-passphrase");
 const wordcountOption = document.getElementById("option-wordcount");
 const concatenatorOption = document.getElementById("option-concatenator");
+const diceCode = document.getElementById("dice-code");
+const diceCodeButton = document.getElementById("add-dice-code");
 
 const passwordOptionDiv = document.getElementById("password-options");
 const passwordOption = document.getElementById("option-password");
@@ -15,6 +18,7 @@ const minNumbersOption = document.getElementById("option-minnumbers");
 const minSpecialOption = document.getElementById("option-minspecial");
 
 const generateButton = document.getElementById("generate-button");
+const clearButton = document.getElementById("clear-output");
 
 const entropyElement = document.getElementById("generation-entropy");
 const strengthMeter = document.getElementById("generation-strength");
@@ -59,7 +63,10 @@ wordcountOption.addEventListener("change", () => {
     if (passphraseOption.checked) { generateOutput(); }
 });
 concatenatorOption.addEventListener("change", () => {
-    if (passphraseOption.checked) { generateOutput(); }
+    if (!passphraseOption.checked) { return; }
+    if (!concatenatorOption.reportValidity()) { return; }
+
+    formatOutput(passphraseWords.join(concatenatorOption.value), "passphrase", passphraseWords.length);
 });
 
 // Hide copy button. We show it after first generation
@@ -110,21 +117,27 @@ passphraseOption.addEventListener("change", () => {
         passwordOptionDiv.hidden = true;
         passphraseOptionDiv.hidden = false;
 
-        generateOutput();
+        // Start empty so words can be added using dice codes.
+        formatOutput("", "passphrase", 0);
+        copyButton.style.visibility = "hidden";
     } else {
         passphraseOption.checked = true;
     }
 });
 
 let isGenerating = false;
+let passphraseWords = [];
 async function generateOutput() {
     if (isGenerating) { return; }
     isGenerating = true;
     generateButton.disabled = true;
+    diceCodeButton.disabled = true;
+    clearButton.disabled = true;
 
     try {
+        errorElement.textContent = "";
         const wordCount = wordcountOption.value || 5;
-        const concatenator = concatenatorOption.value || '-';
+
         let response;
         let passwordCharacterSetSize;
 
@@ -153,7 +166,8 @@ async function generateOutput() {
             // Encodes special characters and passes arguments to the endpoint
             const params = new URLSearchParams({
                 wordCount: wordCount,
-                concatenator: concatenator
+                // Use spaces for transport so hyphenated words stay intact.
+                concatenator: " "
             });
             response = await fetch(`/passphrase?${params}`)
             generationType = "passphrase";
@@ -165,22 +179,76 @@ async function generateOutput() {
             throw new Error("Invalid selection.");
         }
 
-        const generation = await response.text();
+        let generation = await response.text();
         if (!response.ok) throw new Error(generation);
+        if (generationType === "password" && !passwordOption.checked) { return; }
+        if (generationType === "passphrase" && !passphraseOption.checked) { return; }
+
+        if (generationType === "passphrase") {
+            if (!concatenatorOption.reportValidity()) { return; }
+            passphraseWords = generation.split(" ");
+            generation = passphraseWords.join(concatenatorOption.value);
+        }
     
         formatOutput(generation, generationType, wordCount, passwordCharacterSetSize); // Colors!!!
     } catch (error) {
-        // Show error in output area and print to console
-        outputElement.style.fontSize = "1rem";
-        outputElement.style.color = "red";
-        outputElement.textContent = error;
-        copyButton.style.visibility = "hidden";
+        // Show the error separately so it cannot be appended as a word.
+        errorElement.textContent = error.message;
 
         console.log(error);
     } finally {
         isGenerating = false;
         generateButton.disabled = false;
+        diceCodeButton.disabled = false;
+        clearButton.disabled = false;
     }
+}
+
+async function addDiceCode() {
+    if (isGenerating) { return; }
+    if (!passphraseOption.checked) { return; }
+
+    if (!diceCode.reportValidity()) { return; }
+    if (!concatenatorOption.reportValidity()) { return; }
+
+    isGenerating = true;
+    generateButton.disabled = true;
+    diceCodeButton.disabled = true;
+    clearButton.disabled = true;
+
+    try {
+        errorElement.textContent = "";
+
+        // Encodes special characters and passes arguments to the endpoint
+        const params = new URLSearchParams({ diceCode: diceCode.value });
+        const response = await fetch(`/dice-word?${params}`);
+        const word = await response.text();
+        if (!response.ok) throw new Error(word);
+        if (!passphraseOption.checked) { return; }
+
+        if (!concatenatorOption.reportValidity()) { return; }
+        passphraseWords.push(word);
+        const generation = passphraseWords.join(concatenatorOption.value);
+        formatOutput(generation, "passphrase", passphraseWords.length);
+        diceCode.value = "";
+    } catch (error) {
+        // Show the error without replacing the passphrase.
+        errorElement.textContent = error.message;
+
+        console.log(error);
+    } finally {
+        isGenerating = false;
+        generateButton.disabled = false;
+        diceCodeButton.disabled = false;
+        clearButton.disabled = false;
+    }
+}
+
+function clearOutput() {
+    if (isGenerating) { return; }
+
+    const type = passphraseOption.checked ? "passphrase" : "password";
+    formatOutput("", type, 0, 52);
 }
 
 // Color output and set outputElement to this value
@@ -190,11 +258,17 @@ function formatOutput(output, type, wordCount, passwordCharacterSetSize) {
         throw new Error("Invalid generation type.");
     }
 
+    
+    if (type === "password" || output === "") {
+        passphraseWords = [];
+    }
+
     // Reset the current output state
     outputElement.textContent = "";
     outputElement.style.fontSize = "";
     outputElement.style.color = "black";
-    copyButton.style.visibility = "visible";
+    copyButton.style.visibility = output ? "visible" : "hidden";
+    errorElement.textContent = "";
 
     // Append each character of the generated password to a span so we can style each one
     for (const character of output) {

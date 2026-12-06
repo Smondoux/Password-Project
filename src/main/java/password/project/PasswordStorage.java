@@ -13,24 +13,26 @@ public class PasswordStorage {
 
     // Saves a username and its corresponding password hash
     public static void savePassword(String username, String storedHash) throws IOException {
+        if (username == null || !username.matches("[A-Za-z0-9_-]{3,32}")) {
+            throw new IllegalArgumentException("Username must between 3-32 characters long and contain only letters, numbers, underscores, or hyphens.");
+        }
 
-            // Check whether the username already exists
+        // Check whether the username already exists
         if (Files.exists(FILE)) {
 
             for (String line : Files.readAllLines(FILE)) {
 
                 String[] parts = line.split(":", 2);
 
-                if (parts[0].equals(username)) {
-                    System.out.println("Username already exists!");
-                    return;
+                if (parts[0].toLowerCase().equals(username.toLowerCase())) {
+                    throw new IllegalArgumentException("Username already exists!");
                 }
             }
         }
         
         // Prevent usernames from creating additional records
         if (username.contains(":") || username.contains("\n") || username.contains("\r")) {
-            throw new IllegalArgumentException("Invalid username");
+            throw new IllegalArgumentException("Invalid username.");
         }
 
         // Combine the username and hash into one record
@@ -56,7 +58,7 @@ public class PasswordStorage {
         for (String line : Files.readAllLines(FILE, StandardCharsets.UTF_8)) {
             String[] parts = line.split(":", 2);
 
-            if (parts[0].equals(username)) {
+            if (parts[0].toLowerCase().equals(username.toLowerCase())) {
                 return parts[1];
             }
         }

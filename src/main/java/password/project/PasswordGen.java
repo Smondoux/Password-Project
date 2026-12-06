@@ -20,6 +20,11 @@ public class PasswordGen {
         }
     }
 
+    public static Boolean strongPassword(String s, int minNumbers, int minSpecial, int minLength) {
+        if (s.length() < minLength) { return false; }
+        return strongPassword(s, minNumbers, minSpecial);
+    }
+
     public static Boolean strongPassword(String s, int minNumbers, int minSpecial) {
         int numberCount = 0;
         int specialCount = 0;
@@ -68,17 +73,17 @@ public class PasswordGen {
         }
 
         if (minNumbers > 9 || minSpecial > 9) {
-            throw new IllegalArgumentException("minNumbers and minSpecial must be at most 9.");
+            throw new IllegalArgumentException("minNumbers and minSpecial may be at most 9.");
         }
 
         if (length - 1 < minNumbers + minSpecial) {
             throw new IllegalArgumentException("Password length does not allow for minNumbers and minSpecial requirements to be met."); 
         }
 
-        String characterSet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-        if (minSpecial > 0) { characterSet += "!@#$%^&*"; }
-        if (minNumbers > 0) { characterSet += "0123456789"; }
-        char[] letters = characterSet.toCharArray();
+        String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        if (minSpecial > 0) { alphabet += "!@#$%^&*"; }
+        if (minNumbers > 0) { alphabet += "0123456789"; }
+        char[] letters = alphabet.toCharArray();
         
         // If we cannot generate this password in enough attempts, stop
         for (int i = 0; i < 500000; i++) {
